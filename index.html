@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-Creative-Shop</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #ffffff; color: #0f172a; }
+
+    /* واجهة التحميل البيضاء الأولى */
+    #homeView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(22, 163, 74, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.09), transparent 45%),
+        #ffffff;
+    }
+    .hub-card {
+      width: 100%; max-width: 400px; background: #ffffff;
+      border: 1px solid #f1f5f9; border-radius: 30px;
+      padding: 38px 26px 32px; text-align: center;
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.08);
+    }
+    .icon-ring {
+      width: 142px; height: 142px; margin: 0 auto 20px; padding: 6px;
+      border-radius: 36px; background: linear-gradient(135deg, #16a34a, #22c55e 40%, #f97316);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .app-icon { width: 100%; height: 100%; border-radius: 30px; object-fit: cover; background: #f8fafc; border: 3px solid #fff; }
+    .brand-title { margin: 0; font-size: 26px; font-weight: bold; direction: ltr; }
+    .brand-sub { margin: 8px 0 0; font-size: 13px; color: #64748b; }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.35), transparent); margin: 24px 0; }
+    .divider-green { height: 1px; background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.35), transparent); margin: 24px 0; }
+    .section-label { display: inline-block; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .label-android { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .label-ios { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .action-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 15px 18px; border-radius: 16px; font-size: 16px; font-weight: bold;
+      text-decoration: none; border: none; cursor: pointer; transition: transform 0.16s ease;
+    }
+    .action-btn:hover { transform: translateY(-2px); }
+    .btn-android { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 12px 24px rgba(22, 163, 74, 0.25); }
+    .btn-ios { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 12px 24px rgba(249, 115, 22, 0.25); }
+    .download-status { min-height: 18px; margin-top: 10px; font-size: 12px; color: #15803d; font-weight: bold; }
+
+    /* واجهة التطبيق المطابقة للفيديو */
+    #shopView { display: none; min-height: 100vh; background: #14090d; color: #f8fafc; padding-bottom: 86px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(25, 12, 17, 0.96); border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .top-left { display: flex; align-items: center; gap: 8px; }
+    .pill-cart { background: #0d3b2c; color: #4ade80; border: 1px solid #16a34a; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .pill-login { background: #26161c; color: #e2e8f0; border: 1px solid #475569; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .brand-mini { text-align: left; direction: ltr; line-height: 1.25; }
+    .brand-mini strong { font-size: 15px; display: block; }
+    .sync-dot { font-size: 11px; color: #4ade80; }
+    .ham-btn { background: #2b171f; color: #facc15; border: 1px solid rgba(250,204,21,0.35); border-radius: 10px; padding: 6px 11px; font-size: 19px; cursor: pointer; }
+
+    .drawer {
+      display: none; flex-direction: column; gap: 8px;
+      background: #211016; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 12px 14px;
+    }
+    .drawer.open { display: flex; }
+    .drawer-role { background: #2e1720; border: 1px solid rgba(250,204,21,0.22); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #facc15; font-weight: bold; }
+    .drawer button, .drawer a {
+      text-align: right; padding: 11px 14px; border-radius: 12px;
+      background: #2c171f; color: #fff; border: 1px solid rgba(255,255,255,0.08);
+      text-decoration: none; font-weight: bold; cursor: pointer;
+    }
+
+    .wrap { max-width: 960px; margin: 14px auto; padding: 0 14px; }
+    .hero-banner {
+      background: linear-gradient(145deg, #2d141d, #1c0d13);
+      border: 1px solid rgba(250,204,21,0.18); border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    .hero-banner h2 { margin: 0 0 6px; font-size: 22px; }
+    .hero-banner p { margin: 0 0 12px; color: #cbd5e1; font-size: 13px; line-height: 1.6; }
+
+    .control-box, .select-box {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      background: #241218; color: #fff; border: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 10px; outline: none; font-size: 14px;
+    }
+    .fav-bar-btn {
+      width: 100%; padding: 11px; border-radius: 12px; margin-bottom: 10px;
+      background: #2c161f; color: #f8fafc; border: 1px solid rgba(255,255,255,0.12);
+      font-weight: bold; cursor: pointer;
+    }
+    .fav-bar-btn.active { border-color: #facc15; color: #facc15; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      background: #251319; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .chip.active { background: #eab308; color: #14090d; border-color: #eab308; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .item-card {
+      background: #221017; border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .item-card img { width: 100%; height: 170px; object-fit: cover; border-radius: 14px; background: #14090d; }
+    .cat-tag { color: #cbd5e1; font-size: 12px; margin-top: 10px; }
+    .price { color: #facc15; font-weight: bold; font-size: 18px; margin: 6px 0 12px; }
+    .card-foot { display: flex; gap: 8px; align-items: center; }
+    .btn-gold { flex: 1; background: #eab308; color: #14090d; border: none; border-radius: 12px; padding: 11px; font-weight: bold; cursor: pointer; }
+    .btn-fav { background: #2d161f; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 13px; cursor: pointer; font-size: 16px; }
+    .btn-del { width: 100%; margin-top: 8px; background: #dc2626; color: #fff; border: none; border-radius: 10px; padding: 8px; font-weight: bold; cursor: pointer; }
+    .empty-box { text-align: center; color: #cbd5e1; background: #221017; border: 1px dashed rgba(255,255,255,0.16); border-radius: 16px; padding: 36px 16px; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      background: #241118; border: 1px solid rgba(250,204,21,0.28); border-radius: 20px; padding: 18px;
+    }
+    .modal-card h3 { margin: 0 0 12px; }
+    .modal-card input, .modal-card textarea, .modal-card select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #14090d; color: #fff; border: 1px solid rgba(255,255,255,0.16); margin: 6px 0 12px;
+    }
+    .gps-row { display: flex; gap: 8px; align-items: center; }
+    .gps-row input { margin: 0; flex: 1; }
+    .btn-secondary { background: #331b24; color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 12px; font-weight: bold; cursor: pointer; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .cart-chip { display: inline-flex; align-items: center; gap: 8px; background: #311922; border: 1px solid rgba(250,204,21,0.25); border-radius: 10px; padding: 6px 10px; margin: 0 0 10px; font-size: 13px; }
+    .cart-chip button { background: none; border: none; color: #fda4af; font-weight: bold; cursor: pointer; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: #1a0c11; border-top: 1px solid rgba(255,255,255,0.09);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px;
+    }
+    .nav-item { background: transparent; border: none; color: #94a3b8; font-size: 12px; font-weight: bold; padding: 8px 4px; border-radius: 12px; cursor: pointer; }
+    .nav-item.active { background: #2d161f; color: #facc15; }
+  </style>
+</head>
+<body>
+
+  <!-- الواجهة البيضاء الأولى -->
+  <section id="homeView">
+    <div class="hub-card">
+      <div class="icon-ring">
+        <img class="app-icon" src="logo.png" alt="3D-Creative-Shop" />
+      </div>
+      <h1 class="brand-title">3D-Creative-Shop</h1>
+      <p class="brand-sub">اختر جهازك للتحميل أو الدخول المباشر</p>
+
+      <div class="divider-green"></div>
+      <div class="section-label label-android">أجهزة أندرويد</div>
+      <a class="action-btn btn-android" href="app.apk" download="3D-Creative-Shop.apk" onclick="startApkDownload(event)">
+        <span>⬇</span><span>تنزيل التطبيق (APK)</span>
+      </a>
+      <div class="download-status" id="downloadStatus"></div>
+
+      <div class="divider"></div>
+      <div class="section-label label-ios">أجهزة آيفون</div>
+      <button class="action-btn btn-ios" onclick="openShopView()">
+        <span>↗</span><span>دخول نسخة الويب (iOS)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- واجهة الويب المطابقة للفيديو -->
+  <section id="shopView">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="pill-cart" onclick="openModal('cartModal')">السلة ( <span id="cartCount">0</span> )</button>
+        <button class="pill-login" id="loginPill" onclick="openModal('loginModal')">دخول</button>
+      </div>
+      <div class="brand-mini">
+        <strong>3D Creative Hub</strong>
+        <span class="sync-dot" id="syncStatus">● تلقائي • محدّث</span>
+      </div>
+      <button class="ham-btn" onclick="toggleDrawer()">☰</button>
+    </header>
+
+    <nav class="drawer" id="drawer">
+      <div class="drawer-role" id="roleBadge">زبون — عرض وطلب فقط</div>
+      <button onclick="closeDrawerAndStore()">المتجر</button>
+      <button onclick="toggleDrawer(); openModal('cartModal')">السلة والطلب</button>
+      <button onclick="toggleDrawer(); openModal('loginModal')">تسجيل الدخول</button>
+      <button onclick="toggleDrawer(); openAdminCloud()">ربط السحابة (Auto)</button>
+      <button onclick="toggleDrawer(); openAdminGate()">دخول المدير (PIN)</button>
+      <a href="https://www.instagram.com/3dcr.eativehub/" onclick="openInstagramApp(event, '3dcr.eativehub')">إنستغرام</a>
+      <button onclick="backHome()">العودة لشاشة التحميل</button>
+    </nav>
+
+    <div class="wrap">
+      <div class="hero-banner">
+        <h2>3D Creative Hub</h2>
+        <p>نسخة بورتفوليو للعرض والطلب السريع — يظهر جديد الزبائن تلقائياً، وتنسخ الطلب بالاسم والهاتف والموقع لإرساله على إنستغرام.</p>
+        <button class="btn-gold" onclick="openInstagramDirect()">فتح إنستغرام</button>
+      </div>
+
+      <input class="control-box" id="searchInput" placeholder="ابحث عن منتج أو وصف..." oninput="renderProducts()" />
+      <select class="select-box" id="sortSelect" onchange="renderProducts()">
+        <option value="newest">الأحدث</option>
+        <option value="price_asc">السعر: الأقل</option>
+        <option value="price_desc">السعر: الأعلى</option>
+      </select>
+      <button class="fav-bar-btn" id="favFilterBtn" onclick="toggleFavFilter()">♥ المفضلة</button>
+
+      <div class="chips" id="categoryChips">
+        <button class="chip active" data-cat="الكل" onclick="selectCategory('الكل', this)">الكل</button>
+        <button class="chip" data-cat="منتجات جاهزة" onclick="selectCategory('منتجات جاهزة', this)">منتجات جاهزة</button>
+        <button class="chip" data-cat="تصاميم مخصصة" onclick="selectCategory('تصاميم مخصصة', this)">تصاميم مخصصة</button>
+        <button class="chip" data-cat="إكسسوارات" onclick="selectCategory('إكسسوارات', this)">إكسسوارات</button>
+      </div>
+
+      <div class="grid" id="productsGrid"></div>
+    </div>
+
+    <!-- نافذة السلة وإرسال الطلب -->
+    <div class="modal-backdrop" id="cartModal" onclick="backdropClose(event, 'cartModal')">
+      <div class="modal-card">
+        <h3>السلة وإرسال الطلب</h3>
+        <div id="cartItemsBox"></div>
+        <label>الاسم</label>
+        <input id="orderName" placeholder="الاسم" />
+        <label>رقم الهاتف</label>
+        <input id="orderPhone" placeholder="رقم الهاتف" />
+        <label>الموقع (GPS / رابط)</label>
+        <div class="gps-row">
+          <input id="orderLocation" placeholder="اضغط موقعي" />
+          <button class="btn-secondary" type="button" onclick="fillGPS()">موقعي</button>
+        </div>
+        <label>ملاحظات</label>
+        <textarea id="orderNotes" rows="2" placeholder="ملاحظات"></textarea>
+        <div id="orderStatusText" style="font-size:12px;color:#4ade80;margin-bottom:6px;"></div>
+        <div class="modal-actions">
+          <button class="btn-gold" onclick="copyAndShareOrder()">نسخ ومشاركة الطلب</button>
+          <button class="btn-secondary" onclick="openInstagramDirect()">فتح إنستغرام</button>
+          <button class="btn-secondary" onclick="closeModal('cartModal')">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول -->
+    <div class="modal-backdrop" id="loginModal" onclick="backdropClose(event, 'loginModal')">
+      <div class="modal-card">
+        <h3>تسجيل الدخول</h3>
+        <label>الاسم</label>
+        <input id="userNameInput" placeholder="اسمك" />
+        <label>رقم الهاتف</label>
+        <input id="userPhoneInput" placeholder="70xxxxxx" />
+        <label>العنوان</label>
+        <input id="userAddrInput" placeholder="المدينة والشارع" />
+        <div class="modal-actions">
+          <button class="btn-gold" onclick="saveUserProfile()">حفظ</button>
+          <button class="btn-secondary" onclick="closeModal('loginModal')">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة المدير والسحابة -->
+    <div class="modal-backdrop" id="adminModal" onclick="backdropClose(event, 'adminModal')">
+      <div class="modal-card">
+        <h3>إدارة المتجر والسحابة</h3>
+        <label>اسم العنصر</label>
+        <input id="pName" placeholder="مثال: Lithophane Keychain" />
+        <label>التصنيف</label>
+        <select id="pCat">
+          <option value="منتجات جاهزة">منتجات جاهزة</option>
+          <option value="تصاميم مخصصة">تصاميم مخصصة</option>
+          <option value="إكسسوارات">إكسسوارات</option>
+        </select>
+        <label>السعر ($)</label>
+        <input id="pPrice" type="number" step="0.5" value="1.5" />
+        <label>اختيار صورة من الجهاز</label>
+        <input id="pImageFile" type="file" accept="image/*" />
+        <label>وصف مختصر</label>
+        <textarea id="pDesc" rows="2"></textarea>
+        <button class="btn-gold" style="width:100%" onclick="addProduct()">نشر إلى السحابة</button>
+
+        <hr style="margin:16px 0;border-color:rgba(255,255,255,0.12)" />
+        <h4>إعدادات السحابة (products.json)</h4>
+        <input id="cloudUrlInput" />
+        <div class="modal-actions">
+          <button class="btn-gold" onclick="saveCloudUrl()">حفظ وتشغيل</button>
+          <button class="btn-secondary" onclick="closeModal('adminModal')">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item" id="navAccount" onclick="openModal('loginModal')">حسابي</button>
+      <button class="nav-item" id="navCart" onclick="openModal('cartModal')">السلة</button>
+      <button class="nav-item" id="navFav" onclick="toggleFavFilter()">المفضلة</button>
+      <button class="nav-item active" id="navStore" onclick="closeDrawerAndStore()">المتجر</button>
+    </nav>
+  </section>
+
+  <script>
+    const ADMIN_PIN = "1234";
+    const DEFAULT_FIREBASE_JSON = "https://dcreativehub-325a9-default-rtdb.asia-southeast1.firebasedatabase.app/products.json";
+    const CLOUD_KEY = "hub_firebase_json_url_v1";
+    const CACHE_KEY = "hub_products_cache_v2";
+    const USER_KEY = "hub_user_profile_v1";
+
+    let products = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+    let favorites = JSON.parse(localStorage.getItem("hub_favs_v1") || "[]");
+    let cart = [];
+    let selectedCategory = "الكل";
+    let onlyFavs = false;
+    let isAdmin = false;
+
+    function getCloudUrl() {
+      return (localStorage.getItem(CLOUD_KEY) || DEFAULT_FIREBASE_JSON).trim();
+    }
+
+    function openShopView() {
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("shopView").style.display = "block";
+      syncFromCloud();
+    }
+
+    function backHome() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("shopView").style.display = "none";
+      document.getElementById("homeView").style.display = "flex";
+    }
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("open");
+    }
+
+    function closeDrawerAndStore() {
+      document.getElementById("drawer").classList.remove("open");
+      onlyFavs = false;
+      document.getElementById("favFilterBtn").classList.remove("active");
+      setNavActive("navStore");
+      renderProducts();
+    }
+
+    function setNavActive(id) {
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(id)?.classList.add("active");
+    }
+
+    function openModal(id) {
+      if (id === "cartModal") renderCartModal();
+      if (id === "loginModal") loadUserInputs();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openAdminGate() {
+      const code = prompt("أدخل كود المدير (PIN):");
+      if (code === ADMIN_PIN) {
+        isAdmin = true;
+        document.getElementById("roleBadge").textContent = "مدير — مفعل";
+        document.getElementById("cloudUrlInput").value = getCloudUrl();
+        openModal("adminModal");
+        renderProducts();
+      } else if (code !== null) {
+        alert("الكود غير صحيح.");
+      }
+    }
+
+    function openAdminCloud() {
+      const code = prompt("أدخل كود المدير لتعديل السحابة:");
+      if (code === ADMIN_PIN) {
+        isAdmin = true;
+        document.getElementById("roleBadge").textContent = "مدير — مفعل";
+        document.getElementById("cloudUrlInput").value = getCloudUrl();
+        openModal("adminModal");
+      } else if (code !== null) {
+        alert("الكود غير صحيح.");
+      }
+    }
+
+    function startApkDownload(e) {
+      const statusEl = document.getElementById("downloadStatus");
+      const href = e.currentTarget.getAttribute("href");
+      statusEl.textContent = "جاري بدء التنزيل...";
+      if (window.location.protocol.startsWith("http")) {
+        e.preventDefault();
+        fetch(href)
+          .then(r => { if (!r.ok) throw new Error(); return r.blob(); })
+          .then(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "3D-Creative-Shop.apk";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            statusEl.textContent = "بدأ التنزيل على جهازك.";
+          })
+          .catch(() => { statusEl.textContent = "ضع ملف app.apk بجانب الصفحة."; });
+      }
+    }
+
+    function openInstagramApp(e, user) {
+      if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      e.preventDefault();
+      window.location.href = `instagram://user?username=${user}`;
+      setTimeout(() => { window.location.href = `https://ig.me/m/${user}`; }, 900);
+    }
+
+    function openInstagramDirect() {
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        window.location.href = "instagram://user?username=3dcr.eativehub";
+        setTimeout(() => { window.open("https://ig.me/m/3dcr.eativehub", "_blank"); }, 900);
+      } else {
+        window.open("https://ig.me/m/3dcr.eativehub", "_blank");
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function syncFromCloud() {
+      const url = getCloudUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        products = Array.isArray(data) ? data : (data ? Object.values(data) : []);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(products));
+        document.getElementById("syncStatus").textContent = "● تلقائي • محدّث";
+        renderProducts();
+      } catch (_) {
+        document.getElementById("syncStatus").textContent = "● بانتظار الاتصال";
+      }
+    }
+
+    async function pushToCloud() {
+      const url = getCloudUrl();
+      if (!url) return;
+      await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(products)
+      });
+    }
+
+    function saveCloudUrl() {
+      const val = document.getElementById("cloudUrlInput").value.trim();
+      if (!val) return;
+      localStorage.setItem(CLOUD_KEY, val);
+      syncFromCloud();
+      closeModal("adminModal");
+    }
+
+    async function addProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const category = document.getElementById("pCat").value;
+      const price = parseFloat(document.getElementById("pPrice").value) || 0;
+      const description = document.getElementById("pDesc").value.trim();
+      const fileInput = document.getElementById("pImageFile");
+      if (!name) return;
+
+      let image = "";
+      if (fileInput.files && fileInput.files[0]) {
+        image = await readFileAsDataUrl(fileInput.files[0]);
+      }
+
+      products.unshift({ id: Date.now(), name, category, price, description, image });
+      localStorage.setItem(CACHE_KEY, JSON.stringify(products));
+      fileInput.value = "";
+      document.getElementById("pName").value = "";
+      document.getElementById("pDesc").value = "";
+      renderProducts();
+      await pushToCloud();
+      closeModal("adminModal");
+    }
+
+    async function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(products));
+      renderProducts();
+      await pushToCloud();
+    }
+
+    function selectCategory(cat, el) {
+      selectedCategory = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderProducts();
+    }
+
+    function toggleFavFilter() {
+      onlyFavs = !onlyFavs;
+      document.getElementById("favFilterBtn").classList.toggle("active", onlyFavs);
+      setNavActive(onlyFavs ? "navFav" : "navStore");
+      renderProducts();
+    }
+
+    function toggleFav(id) {
+      favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+      localStorage.setItem("hub_favs_v1", JSON.stringify(favorites));
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const existing = cart.find(x => x.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: p.price || 0, qty: 1 });
+      updateCartBadge();
+      openModal("cartModal");
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter(x => x.id !== id);
+      updateCartBadge();
+      renderCartModal();
+    }
+
+    function updateCartBadge() {
+      const total = cart.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("cartCount").textContent = total;
+    }
+
+    function renderCartModal() {
+      const box = document.getElementById("cartItemsBox");
+      if (!cart.length) {
+        box.innerHTML = `<div style="color:#94a3b8;font-size:13px;margin-bottom:10px;">السلة فارغة.</div>`;
+      } else {
+        box.innerHTML = cart.map(x => `
+          <span class="cart-chip">${x.name} × ${x.qty} <button onclick="removeCartItem(${x.id})">×</button></span>
+        `).join(" ");
+      }
+      const u = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      if (u.name && !document.getElementById("orderName").value) document.getElementById("orderName").value = u.name;
+      if (u.phone && !document.getElementById("orderPhone").value) document.getElementById("orderPhone").value = u.phone;
+      if (u.address && !document.getElementById("orderLocation").value) document.getElementById("orderLocation").value = u.address;
+    }
+
+    function fillGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        document.getElementById("orderLocation").value = `https://maps.google.com/?q=${latitude},${longitude}`;
+      });
+    }
+
+    function copyAndShareOrder() {
+      const name = document.getElementById("orderName").value.trim();
+      const phone = document.getElementById("orderPhone").value.trim();
+      const loc = document.getElementById("orderLocation").value.trim();
+      const notes = document.getElementById("orderNotes").value.trim();
+      const itemsText = cart.map(x => `${x.name} ($${x.price}) × ${x.qty}`).join("، ") || "حسب الطلب";
+      const msg = `طلب - 3D Creative Hub:
+${itemsText}
+الاسم: ${name || "-"}
+الهاتف: ${phone || "-"}
+الموقع: ${loc || "-"}
+ملاحظات: ${notes || "-"}`;
+      navigator.clipboard?.writeText(msg);
+      document.getElementById("orderStatusText").textContent = "تم نسخ الطلب لفتح إنستغرام والصقه داخل الشات.";
+      openInstagramDirect();
+    }
+
+    function loadUserInputs() {
+      const u = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      document.getElementById("userNameInput").value = u.name || "";
+      document.getElementById("userPhoneInput").value = u.phone || "";
+      document.getElementById("userAddrInput").value = u.address || "";
+    }
+
+    function saveUserProfile() {
+      const u = {
+        name: document.getElementById("userNameInput").value.trim(),
+        phone: document.getElementById("userPhoneInput").value.trim(),
+        address: document.getElementById("userAddrInput").value.trim()
+      };
+      localStorage.setItem(USER_KEY, JSON.stringify(u));
+      applyUserBadge();
+      closeModal("loginModal");
+    }
+
+    function applyUserBadge() {
+      const u = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      document.getElementById("loginPill").textContent = u.name || "دخول";
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = products.filter(p => {
+        const matchQ = !q || (p.name || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
+        const matchC = selectedCategory === "الكل" || (p.category || "منتجات جاهزة") === selectedCategory;
+        const matchF = !onlyFavs || favorites.includes(p.id);
+        return matchQ && matchC && matchF;
+      });
+
+      if (sort === "price_asc") list = [...list].sort((a, b) => (a.price || 0) - (b.price || 0));
+      if (sort === "price_desc") list = [...list].sort((a, b) => (b.price || 0) - (a.price || 0));
+
+      const grid = document.getElementById("productsGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-box">لا توجد منتجات معروضة حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <div class="item-card">
+          <div>
+            ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : ""}
+            <div class="cat-tag">${p.category || "منتجات جاهزة"}</div>
+            <h4 style="margin:4px 0 0;font-size:17px;">${p.name}</h4>
+            <div class="price">${Number(p.price || 0)}$</div>
+          </div>
+          <div>
+            <div class="card-foot">
+              <button class="btn-gold" onclick="addToCart(${p.id})">اطلب</button>
+              <button class="btn-fav" onclick="toggleFav(${p.id})">${favorites.includes(p.id) ? "♥" : "♡"}</button>
+            </div>
+            ${isAdmin ? `<button class="btn-del" onclick="deleteProduct(${p.id})">حذف</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    applyUserBadge();
+    renderProducts();
+  </script>
+</body>
+</html>
